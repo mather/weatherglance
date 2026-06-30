@@ -1,0 +1,4 @@
+weatherglance
+*.exe
+*.app
+.DS_Store

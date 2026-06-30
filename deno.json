@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "dev": "deno run --allow-all --unstable-webgpu main.ts",
+    "build": "deno compile --allow-all --unstable-webgpu --output weatherglance main.ts"
+  },
+  "compilerOptions": {
+    "lib": ["deno.window", "dom", "dom.iterable"]
+  }
+}

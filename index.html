@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherGlance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Expanded:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #d97757;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #f4efe7;
+      color: #1b1714;
+      font-family: 'Archivo', sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    .container {
+      min-height: 100vh;
+      background: #f4efe7;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(28px, 4vw, 56px);
+      gap: clamp(22px, 3vw, 40px);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+    }
+    .city-name {
+      font-family: 'Archivo Expanded', 'Archivo', sans-serif;
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      line-height: 0.95;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .lang-toggle {
+      display: flex;
+      border: 2px solid #1b1714;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: #1b1714;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #1b1714;
+      color: #f4efe7;
+    }
+    .lang-btn + .lang-btn {
+      border-left: 2px solid #1b1714;
+    }
+    .settings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #1b1714;
+      color: #f4efe7;
+      border: none;
+      padding: 14px 24px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+    .settings-btn:hover {
+      background: #352e27;
+    }
+    .main-display {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(20px, 4vw, 64px);
+      flex-wrap: wrap;
+      min-height: 0;
+    }
+    .temperature {
+      display: flex;
+      align-items: flex-start;
+      line-height: 0.78;
+    }
+    .temp-value {
+      font-family: 'Archivo Expanded', 'Archivo', sans-serif;
+      font-weight: 900;
+      font-size: clamp(130px, 23vw, 360px);
+      letter-spacing: -0.045em;
+    }
+    .temp-unit {
+      font-family: 'Archivo Expanded', 'Archivo', sans-serif;
+      font-weight: 800;
+      font-size: clamp(40px, 6vw, 92px);
+      margin-top: 0.12em;
+    }
+    .condition {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .condition-icon {
+      width: clamp(150px, 18vw, 260px);
+      height: auto;
+      display: block;
+      margin: -20px 0;
+    }
+    .condition-label {
+      font-family: 'Archivo Expanded', 'Archivo', sans-serif;
+      font-weight: 800;
+      font-size: clamp(24px, 2.6vw, 46px);
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(12px, 1.5vw, 20px);
+    }
+    .stat-card {
+      padding: clamp(16px, 2vw, 28px);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-card.high {
+      background: var(--accent);
+      color: #1b1714;
+    }
+    .stat-card.low {
+      background: #1b1714;
+      color: #f4efe7;
+    }
+    .stat-card.humidity {
+      background: transparent;
+      border: 3px solid #1b1714;
+      color: #1b1714;
+    }
+    .stat-card.wind {
+      background: transparent;
+      border: 3px solid var(--accent);
+      color: #1b1714;
+    }
+    .stat-label {
+      font-size: clamp(11px, 1vw, 14px);
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+    .stat-card.low .stat-label {
+      opacity: 0.55;
+    }
+    .stat-card.humidity .stat-label {
+      opacity: 0.55;
+    }
+    .stat-card.wind .stat-label {
+      color: var(--accent);
+      opacity: 1;
+    }
+    .stat-value {
+      font-family: 'Archivo Expanded', 'Archivo', sans-serif;
+      font-weight: 900;
+      font-size: clamp(34px, 4.5vw, 62px);
+      line-height: 0.9;
+    }
+    .wind-unit {
+      font-family: 'Archivo', sans-serif;
+      font-size: 0.32em;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-left: 6px;
+      vertical-align: 0.55em;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-top: 2px solid rgba(27, 23, 20, 0.12);
+      padding-top: 18px;
+    }
+    .notice {
+      font-size: clamp(13px, 1.4vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #8a7f72;
+    }
+    .notice.error {
+      color: #b4442f;
+    }
+    .meta {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #a89c8d;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 16, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+    .modal-overlay.hidden {
+      display: none;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #faf7f1;
+      border: 3px solid #1b1714;
+      border-radius: 4px;
+      box-shadow: 14px 14px 0 var(--accent);
+      padding: clamp(26px, 3vw, 40px);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title {
+      font-family: 'Archivo Expanded', 'Archivo', sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      text-transform: uppercase;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      color: #1b1714;
+      font-family: inherit;
+      padding: 0;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #6a6056;
+    }
+    .form-input {
+      font-family: inherit;
+      font-size: 15px;
+      padding: 12px 14px;
+      border: 2px solid #1b1714;
+      border-radius: 2px;
+      background: #fff;
+      color: #1b1714;
+      outline: none;
+      width: 100%;
+    }
+    .form-link {
+      font-size: 12px;
+      color: #a89c8d;
+      text-decoration: underline;
+      font-weight: 600;
+      align-self: flex-start;
+    }
+    .coord-group {
+      display: flex;
+      gap: 14px;
+    }
+    .coord-group .form-group {
+      flex: 1;
+      min-width: 0;
+    }
+    .location-btn {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0;
+      margin-top: -8px;
+    }
+    .unit-toggle {
+      display: flex;
+    }
+    .unit-btn {
+      flex: 1;
+      padding: 12px 0;
+      border: 2px solid #1b1714;
+      background: transparent;
+      color: #1b1714;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .unit-btn:first-child {
+      border-radius: 2px 0 0 2px;
+    }
+    .unit-btn:last-child {
+      border-radius: 0 2px 2px 0;
+      margin-left: -2px;
+    }
+    .unit-btn.active {
+      background: var(--accent);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .btn-cancel {
+      flex: 1;
+      padding: 14px;
+      background: transparent;
+      border: 2px solid #1b1714;
+      color: #1b1714;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-save {
+      flex: 1.4;
+      padding: 14px;
+      background: var(--accent);
+      border: 2px solid #1b1714;
+      color: #1b1714;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="city-name" id="cityName">Your Location</div>
+      <div class="controls">
+        <div class="lang-toggle">
+          <button class="lang-btn" id="jaBtn">日本語</button>
+          <button class="lang-btn" id="enBtn">EN</button>
+        </div>
+        <button class="settings-btn" id="settingsBtn">Settings</button>
+      </div>
+    </div>
+
+    <!-- Main Display -->
+    <div class="main-display">
+      <div class="temperature">
+        <span class="temp-value" id="tempValue">—</span>
+        <span class="temp-unit" id="tempUnit">°F</span>
+      </div>
+      <div class="condition">
+        <img class="condition-icon" id="conditionIcon" src="" alt="" style="display: none;">
+        <div class="condition-label" id="conditionLabel"></div>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card high">
+        <span class="stat-label" id="highLabel">High</span>
+        <span class="stat-value" id="highValue">—<span id="highUnit">°F</span></span>
+      </div>
+      <div class="stat-card low">
+        <span class="stat-label" id="lowLabel">Low</span>
+        <span class="stat-value" id="lowValue">—<span id="lowUnit">°F</span></span>
+      </div>
+      <div class="stat-card humidity">
+        <span class="stat-label" id="humidityLabel">Humidity</span>
+        <span class="stat-value" id="humidityValue">—%</span>
+      </div>
+      <div class="stat-card wind">
+        <span class="stat-label" id="windLabel">Wind</span>
+        <span class="stat-value" id="windValue">—<span class="wind-unit" id="windUnit">mph</span></span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <span class="notice" id="notice">Add your OpenWeather API key in Settings →</span>
+      <span class="meta" id="meta">— · via OpenWeather</span>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Settings</h2>
+        <button class="close-btn" id="closeBtn">×</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" id="apiKeyLabel">OpenWeather API Key</label>
+        <input type="text" class="form-input" id="apiKeyInput" placeholder="paste your api key" spellcheck="false" autocomplete="off">
+        <a href="https://openweathermap.org/api" target="_blank" rel="noopener" class="form-link" id="getKeyLink">Get a free key →</a>
+      </div>
+
+      <div class="coord-group">
+        <div class="form-group">
+          <label class="form-label" id="latLabel">Latitude</label>
+          <input type="text" class="form-input" id="latInput" placeholder="42.34" inputmode="decimal" spellcheck="false">
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lonLabel">Longitude</label>
+          <input type="text" class="form-input" id="lonInput" placeholder="-71.09" inputmode="decimal" spellcheck="false">
+        </div>
+      </div>
+      <button class="location-btn" id="locationBtn">↳ Use my current location</button>
+
+      <div class="form-group">
+        <span class="form-label" id="unitsLabel">Units</span>
+        <div class="unit-toggle">
+          <button class="unit-btn" id="fBtn">°F</button>
+          <button class="unit-btn" id="cBtn">°C</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelBtn">Cancel</button>
+        <button class="btn-save" id="saveBtn">Save & Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
